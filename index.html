@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Боровое 19 декабря</title>
+<script src="config.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday, friends' trip: calm, warm, practical
+   IDEA the group's trip deck turned into a live ledger pinned in the cabin
+   PICTURE pine ridge over a frozen lake with the countdown and arrival time on it
+   COLOUR pine #183f38, birch-gold #eac77d, snow cream #fbf7ef; night is the same forest after dark
+   TYPE Onest 800 for figures and titles + Onest 400
+   LAYOUT band with picture, figures row, money and expenses side by side, then tasks, cars, timeline; one column under 760px */
+:root{color-scheme:light dark;--bg:light-dark(#fbf7ef,#0e1a17);--ink:light-dark(#14261f,#eef2ec);--mute:light-dark(#5d6b64,#9fb0a7);--pine:#183f38;--gold:#eac77d;--panel:light-dark(#ffffff,#14241f);--line:light-dark(#e3ddd0,#26372f);--tint:light-dark(#e8efe6,#1a2e28);--ok:light-dark(#1f7a4d,#6fd19b);--warn:light-dark(#b0461c,#ff9a6b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Onest,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-weight:800;line-height:1.05;letter-spacing:-.02em;margin:0;text-wrap:balance}
+h2{font-size:26px}
+.wrap{max-width:1240px;margin:0 auto;padding-inline:max(4vw,16px)}
+.mute{color:var(--mute)}
+.num{font-variant-numeric:tabular-nums;white-space:nowrap;text-align:right}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.hero{background:var(--pine);color:#fbf7ef;position:relative;overflow:hidden}
+.hero svg.scene{position:absolute;inset:0;width:100%;height:100%}
+.hero .wrap{position:relative;display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:24px;padding-block:clamp(28px,4vw,52px) clamp(90px,12vw,150px);align-items:end}
+.hero h1{font-size:clamp(40px,7vw,72px)}
+.hero p{margin:10px 0 0;font-size:17px;color:#d6e3dc}
+.when{justify-self:end;background:var(--gold);color:var(--pine);padding:18px 22px;min-width:240px}
+.when b{display:block;font-size:clamp(36px,6vw,56px);line-height:1;font-weight:800;font-variant-numeric:tabular-nums}
+.when span{display:block;font-weight:700}
+.when small{display:block;font-size:14px;margin-top:6px}
+#status{font-size:14px;margin-top:14px;color:#d6e3dc}
+@media(max-width:600px){.hero .wrap{grid-template-columns:1fr}.when{justify-self:start}}
+</style>
+<header class="hero">
+  <svg class="scene" id="scene" viewBox="0 0 1200 420" preserveAspectRatio="xMidYMax slice" aria-hidden="true"></svg>
+  <div class="wrap">
+    <div>
+      <h1>Боровое, 19 декабря</h1>
+      <p>Общий план поездки: деньги, задачи и кто что везёт. Меняйте цифры прямо здесь — сохраняется сразу и видно всем по этой ссылке.</p>
+      <div id="status">Загружаю данные…</div>
+    </div>
+    <div class="when">
+      <b id="days">—</b>
+      <span id="daysLbl">до выезда</span>
+      <small>Прибытие в Боровое 11:30–12:00, суббота</small>
+    </div>
+  </div>
+</header>
+
+<style>
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(11em,1fr));gap:1px;background:var(--line);border:1px solid var(--line);margin-top:-1px}
+.kpi{background:var(--panel);padding:16px 18px}
+.kpi b{display:block;font-size:clamp(24px,3vw,32px);font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
+.kpi span{font-size:14px;color:var(--mute)}
+.meter{height:10px;background:var(--tint);margin-top:10px;position:relative}
+.meter i{position:absolute;inset:0 auto 0 0;background:var(--pine);transition:width .4s}
+:root[data-theme=dark] .meter i{background:var(--gold)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .meter i{background:var(--gold)}}
+</style>
+<section class="wrap">
+  <div class="kpis" id="kpis"></div>
+  <p class="mute" style="font-size:14px;margin:8px 0 0">Деньги сдаём до 17 декабря. Доля = бюджет ÷ число участников; по строке берётся факт, если он уже есть, иначе план.</p>
+</section>
+
+<style>
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:28px;margin-top:36px}
+@media(max-width:860px){.two{grid-template-columns:1fr}}
+.card{background:var(--panel);border:1px solid var(--line);padding:18px}
+.head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:12px}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{font-size:13px;font-weight:500;color:var(--mute);text-align:left;padding:6px 6px;border-bottom:1px solid var(--line)}
+td{padding:4px 6px;border-bottom:1px solid var(--line);vertical-align:middle}
+th.num{text-align:right}
+input,select{font:inherit;font-size:16px;color:var(--ink);background:transparent;border:1px solid transparent;padding:7px 8px;width:100%;min-height:40px}
+input:hover{border-color:var(--line)}
+input:focus,button:focus-visible,select:focus{outline:2px solid var(--gold);outline-offset:1px;border-color:var(--pine)}
+input.n{text-align:right;font-variant-numeric:tabular-nums;min-width:7em}
+button{font:inherit;font-size:15px;cursor:pointer;min-height:40px;border:1px solid var(--line);background:var(--tint);color:var(--ink);padding:6px 12px}
+button:hover{border-color:var(--pine)}
+button.x{background:none;border:none;color:var(--mute);width:40px;padding:0;font-size:20px}
+button.x.arm{color:var(--warn);font-size:14px;width:auto}
+.pill{display:inline-block;font-size:13px;font-weight:700;padding:3px 8px;white-space:nowrap}
+.pill.ok{background:color-mix(in srgb,var(--ok) 18%,transparent);color:var(--ok)}
+.pill.due{background:color-mix(in srgb,var(--warn) 16%,transparent);color:var(--warn)}
+tfoot td{font-weight:800;border-bottom:none;padding-top:10px}
+.row-add{margin-top:12px;display:flex;gap:8px;flex-wrap:wrap}
+.treas{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:15px;margin-bottom:8px}
+.treas input{width:auto;flex:1;min-width:10em;border-color:var(--line)}
+@media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;grid-template-columns:1fr auto;padding-block:8px}.stack td{border:0;padding:2px 0}.stack tfoot tr{display:table-row}}
+</style>
+<section class="wrap two">
+  <div class="card">
+    <div class="head"><h2>Кто сколько сдал</h2><span class="mute" id="perHead"></span></div>
+    <div class="treas"><span class="mute">Переводим</span><input id="treasurer" placeholder="кому и куда, например Kaspi Асыла"></div>
+    <div class="scroll"><table id="ppl"><thead><tr><th>Участник</th><th class="num">Сдал, ₸</th><th class="num">Осталось</th><th></th></tr></thead><tbody></tbody><tfoot></tfoot></table></div>
+    <div class="row-add"><button id="addP">+ Участник</button></div>
+  </div>
+  <div class="card">
+    <div class="head"><h2>Расходы</h2><span class="mute">план и факт по каждой строке</span></div>
+    <div class="scroll"><table id="exp"><thead><tr><th>Статья</th><th>Отвечает</th><th class="num">План, ₸</th><th class="num">Факт, ₸</th><th></th></tr></thead><tbody></tbody><tfoot></tfoot></table></div>
+    <div class="row-add"><button id="addE">+ Статья расходов</button></div>
+  </div>
+</section>
+
+<style>
+.tasks{margin-top:36px}
+.tl{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+.tl li{display:grid;grid-template-columns:44px minmax(0,2fr) minmax(0,1fr) 9em 44px;align-items:center;gap:6px;border-bottom:1px solid var(--line);padding:4px 0}
+.tl li.done .t{text-decoration:line-through;color:var(--mute)}
+.chk{width:28px;height:28px;margin:0 8px;accent-color:var(--pine);min-height:0}
+.who{font-weight:700}
+@media(max-width:700px){.tl li{grid-template-columns:44px minmax(0,1fr) 44px}.tl li .who,.tl li .due{grid-column:2}}
+</style>
+<section class="wrap tasks">
+  <div class="head"><h2>Кто за что отвечает</h2><span class="mute" id="taskCount"></span></div>
+  <ul class="tl" id="tasks"></ul>
+  <div class="row-add"><button id="addT">+ Задача</button></div>
+</section>
+
+<style>
+.cars{display:grid;grid-template-columns:repeat(auto-fit,minmax(15em,1fr));gap:16px}
+.car{background:var(--panel);border:1px solid var(--line);padding:14px 14px 10px;position:relative}
+.car svg{display:block;width:72px;height:34px;color:var(--pine);margin-bottom:6px}
+:root[data-theme=dark] .car svg{color:var(--gold)}
+.car label{display:block;font-size:13px;color:var(--mute);margin-top:6px}
+.car .drv{font-weight:800;font-size:20px;padding-left:0}
+.car .x{position:absolute;top:6px;right:6px}
+.sec{margin-top:40px}
+</style>
+<section class="wrap sec">
+  <div class="head"><h2>Что у кого в машине</h2><span class="mute">желательно всё загрузить до субботы</span></div>
+  <div class="cars" id="cars"></div>
+  <div class="row-add"><button id="addC">+ Машина</button></div>
+</section>
+
+<style>
+.sched{list-style:none;margin:0;padding:0}
+.sched li{display:grid;grid-template-columns:9em minmax(0,1fr);gap:18px;padding:12px 0;border-bottom:1px solid var(--line);align-items:baseline}
+.sched .tm{font-weight:800;font-size:20px;white-space:nowrap}
+.sched li.key .tm{color:var(--pine);background:var(--gold);padding:2px 8px;justify-self:start}
+.sched input{border-color:var(--line);max-width:22em}
+.open{background:var(--gold);color:var(--pine);padding:14px 18px;font-weight:700;margin-top:16px}
+footer{margin:48px 0 0;padding:20px 0 40px;font-size:14px}
+@media(max-width:600px){.sched li{grid-template-columns:1fr;gap:4px}}
+</style>
+<section class="wrap sec">
+  <div class="head"><h2>Тайминг</h2><span class="mute">один общий день закупа до выезда</span></div>
+  <ul class="sched">
+    <li><span class="tm">до 17 дек</span><span>Сбор денег в общую кассу. Арман и Паста готовят список продуктов и напитков с количеством.</span></li>
+    <li><span class="tm" id="shopTm">дата ?</span><span>Совместный закуп продуктов и напитков, забираем вещи из гаража Асыла.<br><input id="shopDay" placeholder="впишите день и время закупа"></span></li>
+    <li><span class="tm">19 дек, утро</span><span>Сразу с Охче забираем готовую еду из «Мамыр», выезжаем все вместе.</span></li>
+    <li class="key"><span class="tm">11:30–12:00</span><span>Прибытие в Боровое — не позже этого времени.</span></li>
+  </ul>
+  <div class="open">Открытый вопрос: когда покупать шашлык. Закуп за Асылом.
+    <input id="shashDay" placeholder="впишите решение" style="margin-top:8px;background:#fbf7ef;color:#14261f;border-color:#c9a95c">
+  </div>
+  <footer class="mute">Экономить етейік, без лишних расходов! Суммы и расходы стартуют с нуля: впишите свои, пересчёт идёт сразу.</footer>
+</section>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script>
+{
+const SEED={settings:{treasurer:"",shopDay:"",shashDay:""},
+people:[["Арман"],["Паста"],["Охче"],["Асыл"],["Батыр"],["Айбек"],["Макс"]].map((p,i)=>({id:"p"+(i+1),name:p[0],paid:0,order:i})),
+expenses:[["Продукты и напитки","Арман и Паста"],["Готовая еда «Мамыр»","Охче"],["Шашлык","Асыл"]].map((e,i)=>({id:"e"+(i+1),title:e[0],owner:e[1],plan:0,fact:0,order:i})),
+tasks:[["Составить список продуктов и напитков с количеством","Арман и Паста","до 17 дек"],["Заказать готовую еду в «Мамыр», если все согласны","Охче",""],["Закуп шашлыка","Асыл",""],["Помогать с закупом и подготовкой","Батыр и Айбек",""],["Сдать деньги в общую кассу","Все","17 дек"],["Согласовать общий день закупа","Все",""]].map((t,i)=>({id:"t"+(i+1),title:t[0],owners:t[1],due:t[2],done:false,order:i})),
+cars:[["Охче","Готовая еда из «Мамыр» и шашлык"],["Макс","Продукты и напитки"],["Батыр","Вещи из гаража Асыла: раскладушка и т. д."]].map((c,i)=>({id:"c"+(i+1),driver:c[0],cargo:c[1],pass:"",order:i}))};
+
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const money=n=>Math.round(n).toLocaleString("ru-RU")+" ₸";
+const num=v=>{const n=parseFloat(String(v).replace(/\s/g,"").replace(",","."));return isFinite(n)&&n>0?n:0};
+const S={settings:{},people:[],expenses:[],tasks:[],cars:[]};
+let db=null,live=false;
+
+// scene
+{const sv=$("#scene");let s=7;const r=()=>(s=s*16807%2147483647)/2147483647;let g='<defs><linearGradient id="lk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#cfe0e4" stop-opacity=".28"/><stop offset="1" stop-color="#cfe0e4" stop-opacity=".05"/></linearGradient><g id="pn"><path d="M0-100L-14-62h8L-22-30h9L-30 0h60L13-30h9L6-62h8z"/><rect x="-3" y="0" width="6" height="10"/></g></defs>';
+g+='<rect x="0" y="360" width="1200" height="60" fill="url(#lk)"/>';
+[[300,.22,.5],[330,.4,.7],[365,.75,1]].forEach(([y,o,sc],L)=>{for(let x=-20;x<1240;x+=(26+r()*30)*sc){const h=(.6+r()*.7)*sc*1.3;g+=`<use href="#pn" transform="translate(${x.toFixed(0)} ${(y+r()*12).toFixed(0)}) scale(${(h*.8).toFixed(2)} ${h.toFixed(2)})" fill="#0c2622" opacity="${o}"/>`}});
+for(let i=0;i<60;i++)g+=`<circle cx="${(r()*1200).toFixed(0)}" cy="${(r()*300).toFixed(0)}" r="${(1+r()*1.6).toFixed(1)}" fill="#fff" opacity="${(.25+r()*.5).toFixed(2)}"/>`;
+sv.innerHTML=g}
+
+function countdown(){const t=new Date(),a=new Date(t.getFullYear(),t.getMonth(),t.getDate()),b=new Date(2026,11,19);const d=Math.round((b-a)/864e5);
+ $("#days").textContent=d>0?d+" "+plural(d,"день","дня","дней"):d===0?"Сегодня":"Съездили";$("#daysLbl").textContent=d>0?"до выезда, 19 декабря":d===0?"выезжаем":"19 декабря"}
+function plural(n,a,b,c){const m=n%10,h=n%100;return m===1&&h!==11?a:m>=2&&m<=4&&(h<12||h>14)?b:c}
+
+const sorted=k=>S[k].slice().sort((a,b)=>(a.order??0)-(b.order??0));
+const lineCost=e=>num(e.fact)>0?num(e.fact):num(e.plan);
+function totals(){const plan=S.expenses.reduce((s,e)=>s+num(e.plan),0),fact=S.expenses.reduce((s,e)=>s+num(e.fact),0),budget=S.expenses.reduce((s,e)=>s+lineCost(e),0),n=S.people.length||1,share=budget/n,paid=S.people.reduce((s,p)=>s+num(p.paid),0);return{plan,fact,budget,share,paid,n}}
+
+function renderKpis(){const T=totals(),pct=T.budget?Math.min(100,T.paid/T.budget*100):0,left=Math.max(0,T.budget-T.paid);
+ $("#kpis").innerHTML=`<div class="kpi"><span>Бюджет поездки</span><b>${money(T.budget)}</b><span>план ${money(T.plan)} · факт ${money(T.fact)}</span></div>
+ <div class="kpi"><span>Собрано в кассу</span><b>${money(T.paid)}</b><div class="meter"><i style="width:${pct.toFixed(1)}%"></i></div></div>
+ <div class="kpi"><span>Осталось собрать</span><b>${money(left)}</b><span>срок — 17 декабря</span></div>
+ <div class="kpi"><span>Доля на человека</span><b>${money(T.share)}</b><span>${T.n} ${plural(T.n,"участник","участника","участников")}</span></div>
+ <div class="kpi"><span>Касса после расходов</span><b>${money(T.paid-T.fact)}</b><span>сдано минус потрачено</span></div>`;
+ $("#perHead").textContent="по "+money(T.share)+" с каждого"}
+
+function renderPeople(){const T=totals();const rows=sorted("people");
+ $("#ppl tbody").innerHTML=rows.map(p=>{const left=T.share-num(p.paid);const st=T.share===0?"":left<=0.5?'<span class="pill ok">сдал</span>':`<span class="pill due">${money(left)}</span>`;
+ return `<tr data-k="people" data-id="${esc(p.id)}"><td><input data-f="name" value="${esc(p.name)}" aria-label="Имя"></td><td class="num"><input class="n" data-f="paid" inputmode="numeric" value="${num(p.paid)||""}" placeholder="0" aria-label="Сдал"></td><td class="num">${st}</td><td><button class="x" data-del title="Удалить">×</button></td></tr>`}).join("");
+ const done=rows.filter(p=>T.share>0&&T.share-num(p.paid)<=0.5).length;
+ $("#ppl tfoot").innerHTML=`<tr><td>Сдали ${done} из ${rows.length}</td><td class="num">${money(T.paid)}</td><td class="num">${money(Math.max(0,T.budget-T.paid))}</td><td></td></tr>`}
+
+function renderExp(){const T=totals();
+ $("#exp tbody").innerHTML=sorted("expenses").map(e=>`<tr data-k="expenses" data-id="${esc(e.id)}"><td><input data-f="title" value="${esc(e.title)}" aria-label="Статья"></td><td><input data-f="owner" value="${esc(e.owner)}" aria-label="Отвечает"></td><td class="num"><input class="n" data-f="plan" inputmode="numeric" value="${num(e.plan)||""}" placeholder="0" aria-label="План"></td><td class="num"><input class="n" data-f="fact" inputmode="numeric" value="${num(e.fact)||""}" placeholder="0" aria-label="Факт"></td><td><button class="x" data-del title="Удалить">×</button></td></tr>`).join("");
+ $("#exp tfoot").innerHTML=`<tr><td colspan="2">Итого</td><td class="num">${money(T.plan)}</td><td class="num">${money(T.fact)}</td><td></td></tr>`}
+
+function renderTasks(){const rows=sorted("tasks");
+ $("#tasks").innerHTML=rows.map(t=>`<li data-k="tasks" data-id="${esc(t.id)}" class="${t.done?"done":""}"><input type="checkbox" class="chk" data-f="done" ${t.done?"checked":""} aria-label="Готово"><input class="t" data-f="title" value="${esc(t.title)}" aria-label="Задача"><input class="who" data-f="owners" value="${esc(t.owners)}" placeholder="кто" aria-label="Ответственные"><input class="due" data-f="due" value="${esc(t.due)}" placeholder="срок" aria-label="Срок"><button class="x" data-del title="Удалить">×</button></li>`).join("");
+ const d=rows.filter(t=>t.done).length;$("#taskCount").textContent=`готово ${d} из ${rows.length}`}
+
+const carSvg='<svg viewBox="0 0 72 34"><path fill="currentColor" d="M6 22c0-4 3-6 7-7l9-8c2-2 4-3 7-3h16c3 0 5 1 7 3l7 8c5 1 7 3 7 7v4H6z"/><path fill="var(--panel)" d="M25 9h9v7H19zm13 0h8c1 0 2 0 3 1l5 6H38z"/><circle cx="20" cy="27" r="6" fill="var(--ink)"/><circle cx="54" cy="27" r="6" fill="var(--ink)"/><circle cx="20" cy="27" r="2.5" fill="var(--panel)"/><circle cx="54" cy="27" r="2.5" fill="var(--panel)"/></svg>';
+function renderCars(){$("#cars").innerHTML=sorted("cars").map(c=>`<div class="car" data-k="cars" data-id="${esc(c.id)}">${carSvg}<button class="x" data-del title="Удалить">×</button><input class="drv" data-f="driver" value="${esc(c.driver)}" placeholder="Водитель" aria-label="Водитель"><label>Везёт</label><input data-f="cargo" value="${esc(c.cargo)}" placeholder="что в багажнике" aria-label="Груз"><label>Пассажиры</label><input data-f="pass" value="${esc(c.pass)}" placeholder="кто едет" aria-label="Пассажиры"></div>`).join("")}
+
+function renderSettings(){for(const k of ["treasurer","shopDay","shashDay"]){const el=$("#"+k);if(document.activeElement!==el)el.value=S.settings[k]||""}
+ $("#shopTm").textContent=S.settings.shopDay?"закуп":"дата ?"}
+
+const R={people:()=>{renderPeople();renderKpis()},expenses:()=>{renderExp();renderPeople();renderKpis()},tasks:renderTasks,cars:renderCars,settings:renderSettings};
+const box={people:"#ppl",expenses:"#exp",tasks:"#tasks",cars:"#cars"};
+const pending=new Set();
+function draw(k){const el=box[k]&&$(box[k]);if(el&&el.contains(document.activeElement)&&document.activeElement.tagName==="INPUT"&&document.activeElement.type!=="checkbox"){pending.add(k);return}R[k]()}
+document.addEventListener("focusout",()=>setTimeout(()=>{for(const k of [...pending]){pending.delete(k);draw(k)}},0));
+
+async function save(k,item){const{id,...rest}=item;if(live){try{await db.ref("trip/"+k+"/"+id).set(rest)}catch(e){status("Не удалось сохранить. Проверьте интернет и обновите страницу.")}}else{draw(k)}}
+async function remove(k,id){S[k]=S[k].filter(x=>x.id!==id);if(live){try{await db.ref("trip/"+k+"/"+id).remove()}catch(e){status("Не удалось удалить. Обновите страницу.")}}draw(k);if(k==="people"||k==="expenses")renderKpis()}
+async function saveSettings(){if(live){try{await db.ref("trip/settings").set({...S.settings})}catch(e){status("Не удалось сохранить. Обновите страницу.")}}renderSettings()}
+function status(t){$("#status").textContent=t}
+
+document.addEventListener("change",e=>{const el=e.target,row=el.closest("[data-k]");
+ if(["treasurer","shopDay","shashDay"].includes(el.id)){S.settings[el.id]=el.value.trim();saveSettings();return}
+ if(!row||!el.dataset.f)return;const k=row.dataset.k,it=S[k].find(x=>x.id===row.dataset.id);if(!it)return;
+ const f=el.dataset.f;it[f]=f==="done"?el.checked:["paid","plan","fact"].includes(f)?num(el.value):el.value.trim();
+ if(f==="done")row.classList.toggle("done",el.checked);save(k,{...it});if(!live||f==="done")draw(k)});
+document.addEventListener("click",e=>{const b=e.target.closest("[data-del]");if(!b)return;
+ if(!b.classList.contains("arm")){b.classList.add("arm");b.textContent="Удалить?";setTimeout(()=>{if(b.isConnected){b.classList.remove("arm");b.textContent="×"}},3000);return}
+ const row=b.closest("[data-k]");remove(row.dataset.k,row.dataset.id)});
+const nid=p=>p+Date.now().toString(36)+Math.floor(Math.random()*1e3);
+function add(k,obj){const it={id:nid(k[0]),order:(S[k].reduce((m,x)=>Math.max(m,x.order??0),0))+1,...obj};S[k].push(it);R[k]();save(k,it);setTimeout(()=>{const r=document.querySelector(`[data-id="${it.id}"] input:not([type=checkbox])`);if(r)r.focus()},50)}
+$("#addP").onclick=()=>add("people",{name:"",paid:0});
+$("#addE").onclick=()=>add("expenses",{title:"",owner:"",plan:0,fact:0});
+$("#addT").onclick=()=>add("tasks",{title:"",owners:"",due:"",done:false});
+$("#addC").onclick=()=>add("cars",{driver:"",cargo:"",pass:""});
+
+function localMode(msg){live=false;S.settings={...SEED.settings};for(const k of ["people","expenses","tasks","cars"])S[k]=SEED[k].map(x=>({...x}));Object.keys(R).forEach(k=>R[k]());status(msg)}
+
+countdown();localMode("Загружаю общие данные…");
+(async()=>{
+ const cfg=window.FIREBASE_CONFIG;
+ if(!cfg||!window.firebase){status("База ещё не подключена: показан стартовый план, изменения не сохраняются.");return}
+ const timer=setTimeout(()=>{if(!live)status("База не ответила за 10 секунд — проверьте интернет и обновите страницу.")},10000);
+ try{firebase.initializeApp(cfg);db=firebase.database()}catch(e){clearTimeout(timer);status("Не удалось подключиться к базе.");return}
+ try{const root=await db.ref("trip").get();if(!root.exists()){const o={settings:SEED.settings};for(const k of ["people","expenses","tasks","cars"]){o[k]={};SEED[k].forEach(({id,...v})=>o[k][id]=v)}await db.ref("trip").set(o)}}
+ catch(e){clearTimeout(timer);status("Нет доступа к базе. Проверьте правила Realtime Database.");return}
+ clearTimeout(timer);live=true;status("Все правки сохраняются и сразу видны остальным.");
+ for(const k of ["people","expenses","tasks","cars"])db.ref("trip/"+k).on("value",s=>{S[k]=Object.entries(s.val()||{}).map(([id,v])=>({id,...v}));draw(k)});
+ db.ref("trip/settings").on("value",s=>{S.settings={...(s.val()||{})};renderSettings()});
+})();
+setInterval(countdown,6e5);
+}
+</script>
+</body>
+</html>
