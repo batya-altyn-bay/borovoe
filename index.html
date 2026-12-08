@@ -83,9 +83,10 @@ table{width:100%;border-collapse:collapse;font-size:15px}
 th{font-size:13px;font-weight:500;color:var(--mute);text-align:left;padding:6px 6px;border-bottom:1px solid var(--line)}
 td{padding:4px 6px;border-bottom:1px solid var(--line);vertical-align:middle}
 th.num{text-align:right}
-input,select{font:inherit;font-size:16px;color:var(--ink);background:transparent;border:1px solid transparent;padding:7px 8px;width:100%;min-height:40px}
-input:hover{border-color:var(--line)}
-input:focus,button:focus-visible,select:focus{outline:2px solid var(--gold);outline-offset:1px;border-color:var(--pine)}
+input,select,textarea{font:inherit;font-size:16px;color:var(--ink);background:transparent;border:1px solid transparent;padding:7px 8px;width:100%;min-height:40px}
+input:hover,textarea:hover{border-color:var(--line)}
+textarea{resize:none;overflow:hidden;line-height:1.35;display:block}
+input:focus,textarea:focus,button:focus-visible,select:focus{outline:2px solid var(--gold);outline-offset:1px;border-color:var(--pine)}
 input.n{text-align:right;font-variant-numeric:tabular-nums;min-width:7em}
 button{font:inherit;font-size:15px;cursor:pointer;min-height:40px;border:1px solid var(--line);background:var(--tint);color:var(--ink);padding:6px 12px}
 button:hover{border-color:var(--pine)}
@@ -137,7 +138,7 @@ input.n{min-width:0;text-align:left;border-color:var(--line)}
 .tl li.done .t{text-decoration:line-through;color:var(--mute)}
 .chk{width:28px;height:28px;margin:0 8px;accent-color:var(--pine);min-height:0}
 .who{font-weight:700}
-@media(max-width:700px){.tl li{grid-template-columns:44px minmax(0,1fr) 44px}.tl li .who,.tl li .due{grid-column:2}}
+@media(max-width:700px){.tl li{grid-template-columns:44px minmax(0,1fr) minmax(0,1fr) 40px;row-gap:0}.tl .chk{grid-row:1;grid-column:1}.tl .t{grid-row:1;grid-column:2/4}.tl li .x{grid-row:1;grid-column:4}.tl .who{grid-row:2;grid-column:2}.tl .due{grid-row:2;grid-column:3;color:var(--mute)}}
 </style>
 <section class="wrap tasks">
   <div class="head"><h2>Кто за что отвечает</h2><span class="mute" id="taskCount"></span></div>
@@ -235,9 +236,14 @@ function renderExp(){const T=totals();
  $("#exp tbody").innerHTML=sorted("expenses").map(e=>`<tr data-k="expenses" data-id="${esc(e.id)}"><td><input data-f="title" value="${esc(e.title)}" aria-label="Статья"></td><td data-l="Отвечает"><input data-f="owner" value="${esc(e.owner)}" aria-label="Отвечает"></td><td class="num" data-l="План, ₸"><input class="n" data-f="plan" inputmode="numeric" value="${num(e.plan)||""}" placeholder="0" aria-label="План"></td><td class="num" data-l="Факт, ₸"><input class="n" data-f="fact" inputmode="numeric" value="${num(e.fact)||""}" placeholder="0" aria-label="Факт"></td><td><button class="x" data-del title="Удалить">×</button></td></tr>`).join("");
  $("#exp tfoot").innerHTML=`<tr><td colspan="2">Итого</td><td class="num">${money(T.plan)}</td><td class="num">${money(T.fact)}</td><td></td></tr>`}
 
+function fit(el){el.style.height="auto";el.style.height=(el.scrollHeight+2)+"px"}
+function fitAll(){document.querySelectorAll("#tasks textarea").forEach(fit)}
+addEventListener("resize",fitAll);
+document.addEventListener("input",e=>{if(e.target.tagName==="TEXTAREA")fit(e.target)});
+document.addEventListener("keydown",e=>{if(e.target.tagName==="TEXTAREA"&&e.key==="Enter"){e.preventDefault();e.target.blur()}});
 function renderTasks(){const rows=sorted("tasks");
- $("#tasks").innerHTML=rows.map(t=>`<li data-k="tasks" data-id="${esc(t.id)}" class="${t.done?"done":""}"><input type="checkbox" class="chk" data-f="done" ${t.done?"checked":""} aria-label="Готово"><input class="t" data-f="title" value="${esc(t.title)}" aria-label="Задача"><input class="who" data-f="owners" value="${esc(t.owners)}" placeholder="кто" aria-label="Ответственные"><input class="due" data-f="due" value="${esc(t.due)}" placeholder="срок" aria-label="Срок"><button class="x" data-del title="Удалить">×</button></li>`).join("");
- const d=rows.filter(t=>t.done).length;$("#taskCount").textContent=`готово ${d} из ${rows.length}`}
+ $("#tasks").innerHTML=rows.map(t=>`<li data-k="tasks" data-id="${esc(t.id)}" class="${t.done?"done":""}"><input type="checkbox" class="chk" data-f="done" ${t.done?"checked":""} aria-label="Готово"><textarea class="t" data-f="title" rows="1" aria-label="Задача">${esc(t.title)}</textarea><input class="who" data-f="owners" value="${esc(t.owners)}" placeholder="кто" aria-label="Ответственные"><input class="due" data-f="due" value="${esc(t.due)}" placeholder="срок" aria-label="Срок"><button class="x" data-del title="Удалить">×</button></li>`).join("");
+ fitAll();const d=rows.filter(t=>t.done).length;$("#taskCount").textContent=`готово ${d} из ${rows.length}`}
 
 const carSvg='<svg viewBox="0 0 72 34"><path fill="currentColor" d="M6 22c0-4 3-6 7-7l9-8c2-2 4-3 7-3h16c3 0 5 1 7 3l7 8c5 1 7 3 7 7v4H6z"/><path fill="var(--panel)" d="M25 9h9v7H19zm13 0h8c1 0 2 0 3 1l5 6H38z"/><circle cx="20" cy="27" r="6" fill="var(--ink)"/><circle cx="54" cy="27" r="6" fill="var(--ink)"/><circle cx="20" cy="27" r="2.5" fill="var(--panel)"/><circle cx="54" cy="27" r="2.5" fill="var(--panel)"/></svg>';
 function renderCars(){$("#cars").innerHTML=sorted("cars").map(c=>`<div class="car" data-k="cars" data-id="${esc(c.id)}">${carSvg}<button class="x" data-del title="Удалить">×</button><input class="drv" data-f="driver" value="${esc(c.driver)}" placeholder="Водитель" aria-label="Водитель"><label>Везёт</label><input data-f="cargo" value="${esc(c.cargo)}" placeholder="что в багажнике" aria-label="Груз"><label>Пассажиры</label><input data-f="pass" value="${esc(c.pass)}" placeholder="кто едет" aria-label="Пассажиры"></div>`).join("")}
@@ -248,7 +254,7 @@ function renderSettings(){for(const k of ["treasurer","shopDay","shashDay"]){con
 const R={people:()=>{renderPeople();renderKpis()},expenses:()=>{renderExp();renderPeople();renderKpis()},tasks:renderTasks,cars:renderCars,settings:renderSettings};
 const box={people:"#ppl",expenses:"#exp",tasks:"#tasks",cars:"#cars"};
 const pending=new Set();
-function draw(k){const el=box[k]&&$(box[k]);if(el&&el.contains(document.activeElement)&&document.activeElement.tagName==="INPUT"&&document.activeElement.type!=="checkbox"){pending.add(k);return}R[k]()}
+function draw(k){const el=box[k]&&$(box[k]);if(el&&el.contains(document.activeElement)&&["INPUT","TEXTAREA"].includes(document.activeElement.tagName)&&document.activeElement.type!=="checkbox"){pending.add(k);return}R[k]()}
 document.addEventListener("focusout",()=>setTimeout(()=>{for(const k of [...pending]){pending.delete(k);draw(k)}},0));
 
 async function save(k,item){const{id,...rest}=item;if(live){try{await db.ref("trip/"+k+"/"+id).set(rest)}catch(e){status("Не удалось сохранить. Проверьте интернет и обновите страницу.")}}else{draw(k)}}
@@ -265,7 +271,7 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-del]");if(
  if(!b.classList.contains("arm")){b.classList.add("arm");b.textContent="Удалить?";setTimeout(()=>{if(b.isConnected){b.classList.remove("arm");b.textContent="×"}},3000);return}
  const row=b.closest("[data-k]");remove(row.dataset.k,row.dataset.id)});
 const nid=p=>p+Date.now().toString(36)+Math.floor(Math.random()*1e3);
-function add(k,obj){const it={id:nid(k[0]),order:(S[k].reduce((m,x)=>Math.max(m,x.order??0),0))+1,...obj};S[k].push(it);R[k]();save(k,it);setTimeout(()=>{const r=document.querySelector(`[data-id="${it.id}"] input:not([type=checkbox])`);if(r)r.focus()},50)}
+function add(k,obj){const it={id:nid(k[0]),order:(S[k].reduce((m,x)=>Math.max(m,x.order??0),0))+1,...obj};S[k].push(it);R[k]();save(k,it);setTimeout(()=>{const r=document.querySelector(`[data-id="${it.id}"] input:not([type=checkbox]), [data-id="${it.id}"] textarea`);if(r)r.focus()},50)}
 $("#addP").onclick=()=>add("people",{name:"",paid:0});
 $("#addE").onclick=()=>add("expenses",{title:"",owner:"",plan:0,fact:0});
 $("#addT").onclick=()=>add("tasks",{title:"",owners:"",due:"",done:false});
