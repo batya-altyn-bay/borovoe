@@ -98,7 +98,23 @@ tfoot td{font-weight:800;border-bottom:none;padding-top:10px}
 .row-add{margin-top:12px;display:flex;gap:8px;flex-wrap:wrap}
 .treas{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:15px;margin-bottom:8px}
 .treas input{width:auto;flex:1;min-width:10em;border-color:var(--line)}
-@media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;grid-template-columns:1fr auto;padding-block:8px}.stack td{border:0;padding:2px 0}.stack tfoot tr{display:table-row}}
+@media(max-width:600px){.card{padding:14px 12px}.two{gap:20px}
+#ppl thead,#exp thead{display:none}
+#ppl tr,#exp tr{display:grid;align-items:end;column-gap:8px;padding:8px 0;border-bottom:1px solid var(--line)}
+#ppl td,#exp td{border:0;padding:0}
+#ppl tbody tr{grid-template-columns:minmax(0,1fr) auto 40px}
+#exp tbody tr{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 40px}
+#ppl tbody td:first-child,#exp tbody td:first-child,#exp tbody td:nth-child(2){grid-column:1/-1}
+#ppl tbody td:first-child input,#exp tbody td:first-child input{font-weight:700;font-size:17px;padding-left:0}
+#exp tbody td:nth-child(2) input{padding-left:0;color:var(--mute)}
+td[data-l]::before{content:attr(data-l);display:block;font-size:13px;color:var(--mute);text-align:left}
+input.n{min-width:0;text-align:left;border-color:var(--line)}
+#ppl td.num{text-align:left}
+#ppl tfoot tr{grid-template-columns:minmax(0,1fr) auto auto;border:0}
+#exp tfoot tr{grid-template-columns:minmax(0,1fr) auto auto;border:0}
+#exp tfoot td:last-child,#ppl tfoot td:last-child{display:none}
+.kpi{padding:12px}
+.tl li{gap:2px;padding:8px 0}}
 </style>
 <section class="wrap two">
   <div class="card">
@@ -211,12 +227,12 @@ function renderKpis(){const T=totals(),pct=T.budget?Math.min(100,T.paid/T.budget
 
 function renderPeople(){const T=totals();const rows=sorted("people");
  $("#ppl tbody").innerHTML=rows.map(p=>{const left=T.share-num(p.paid);const st=T.share===0?"":left<=0.5?'<span class="pill ok">сдал</span>':`<span class="pill due">${money(left)}</span>`;
- return `<tr data-k="people" data-id="${esc(p.id)}"><td><input data-f="name" value="${esc(p.name)}" aria-label="Имя"></td><td class="num"><input class="n" data-f="paid" inputmode="numeric" value="${num(p.paid)||""}" placeholder="0" aria-label="Сдал"></td><td class="num">${st}</td><td><button class="x" data-del title="Удалить">×</button></td></tr>`}).join("");
+ return `<tr data-k="people" data-id="${esc(p.id)}"><td><input data-f="name" value="${esc(p.name)}" aria-label="Имя"></td><td class="num" data-l="Сдал, ₸"><input class="n" data-f="paid" inputmode="numeric" value="${num(p.paid)||""}" placeholder="0" aria-label="Сдал"></td><td class="num" data-l="${T.share?"Осталось":""}">${st}</td><td><button class="x" data-del title="Удалить">×</button></td></tr>`}).join("");
  const done=rows.filter(p=>T.share>0&&T.share-num(p.paid)<=0.5).length;
  $("#ppl tfoot").innerHTML=`<tr><td>Сдали ${done} из ${rows.length}</td><td class="num">${money(T.paid)}</td><td class="num">${money(Math.max(0,T.budget-T.paid))}</td><td></td></tr>`}
 
 function renderExp(){const T=totals();
- $("#exp tbody").innerHTML=sorted("expenses").map(e=>`<tr data-k="expenses" data-id="${esc(e.id)}"><td><input data-f="title" value="${esc(e.title)}" aria-label="Статья"></td><td><input data-f="owner" value="${esc(e.owner)}" aria-label="Отвечает"></td><td class="num"><input class="n" data-f="plan" inputmode="numeric" value="${num(e.plan)||""}" placeholder="0" aria-label="План"></td><td class="num"><input class="n" data-f="fact" inputmode="numeric" value="${num(e.fact)||""}" placeholder="0" aria-label="Факт"></td><td><button class="x" data-del title="Удалить">×</button></td></tr>`).join("");
+ $("#exp tbody").innerHTML=sorted("expenses").map(e=>`<tr data-k="expenses" data-id="${esc(e.id)}"><td><input data-f="title" value="${esc(e.title)}" aria-label="Статья"></td><td data-l="Отвечает"><input data-f="owner" value="${esc(e.owner)}" aria-label="Отвечает"></td><td class="num" data-l="План, ₸"><input class="n" data-f="plan" inputmode="numeric" value="${num(e.plan)||""}" placeholder="0" aria-label="План"></td><td class="num" data-l="Факт, ₸"><input class="n" data-f="fact" inputmode="numeric" value="${num(e.fact)||""}" placeholder="0" aria-label="Факт"></td><td><button class="x" data-del title="Удалить">×</button></td></tr>`).join("");
  $("#exp tfoot").innerHTML=`<tr><td colspan="2">Итого</td><td class="num">${money(T.plan)}</td><td class="num">${money(T.fact)}</td><td></td></tr>`}
 
 function renderTasks(){const rows=sorted("tasks");
