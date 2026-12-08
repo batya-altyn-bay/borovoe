@@ -213,7 +213,7 @@ footer{margin:48px 0 0;padding:20px 0 40px;font-size:14px}
     <span id="phStatus" class="mute"></span>
   </div>
   <div class="ph" id="ph"></div>
-  <p class="mute" id="phEmpty">Пока фото нет. Загрузите первые — их сразу увидят все. Фото сжимаются до 1600 px, чтобы влезло больше.</p>
+  <p class="mute" id="phEmpty">Пока фото нет. Загрузите первые — их сразу увидят все. Фото сохраняются в высоком качестве, до 2560 px по длинной стороне.</p>
   <footer class="mute">Экономить етейік, без лишних расходов! Суммы и расходы стартуют с нуля: впишите свои, пересчёт идёт сразу.</footer>
 </section>
 <div class="lb" id="lb" role="dialog" aria-label="Фото">
@@ -320,12 +320,12 @@ $("#phName").addEventListener("change",e=>{try{localStorage.setItem("borovoe_nam
 function renderPhotos(){$("#ph").innerHTML=photos.map((p,i)=>`<button data-i="${i}" aria-label="Открыть фото"><img src="${esc(p.thumb)}" alt="" loading="lazy">${p.by?`<small>${esc(p.by)}</small>`:""}</button>`).join("");
  $("#phEmpty").style.display=photos.length?"none":"";$("#phCount").textContent=photos.length?photos.length+" фото":"";if(cur>=photos.length)closeLb()}
 function loadImg(f){return new Promise((res,rej)=>{const u=URL.createObjectURL(f),im=new Image();im.onload=()=>{res(im);setTimeout(()=>URL.revokeObjectURL(u),1000)};im.onerror=()=>{URL.revokeObjectURL(u);rej()};im.src=u})}
-function shrink(im,max,q){const k=Math.min(1,max/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement("canvas");c.width=Math.round(im.naturalWidth*k);c.height=Math.round(im.naturalHeight*k);c.getContext("2d").drawImage(im,0,0,c.width,c.height);return c.toDataURL("image/jpeg",q)}
+function shrink(im,max,q){const k=Math.min(1,max/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement("canvas");c.width=Math.round(im.naturalWidth*k);c.height=Math.round(im.naturalHeight*k);const x=c.getContext("2d");x.imageSmoothingQuality="high";x.drawImage(im,0,0,c.width,c.height);return c.toDataURL("image/jpeg",q)}
 $("#phFile").addEventListener("change",async e=>{const files=[...e.target.files];e.target.value="";if(!files.length)return;const st=$("#phStatus");
  if(!live){st.textContent="База не подключена — загрузка недоступна.";return}
  const by=$("#phName").value.trim();let ok=0,bad=0;
  for(let i=0;i<files.length;i++){st.textContent=`Загружаю ${i+1} из ${files.length}…`;
-  try{const im=await loadImg(files[i]);const full=shrink(im,1600,.82),thumb=shrink(im,360,.7);const id=db.ref("photos").push().key;
+  try{const im=await loadImg(files[i]);const full=shrink(im,2560,.92),thumb=shrink(im,360,.7);const id=db.ref("photos").push().key;
    await db.ref("photo_full/"+id).set(full);await db.ref("photos/"+id).set({thumb,by,ts:Date.now()});ok++}catch(err){bad++}}
  st.textContent=`Загружено: ${ok}`+(bad?`, не получилось: ${bad} (формат не поддерживается — попробуйте JPG или PNG)`:"")});
 function openLb(i){cur=i;const p=photos[i];if(!p)return;const lb=$("#lb");lb.classList.add("on");$("#lbImg").src=p.thumb;$("#lbDl").href=p.thumb;$("#lbDl").download="borovoe-"+p.id+".jpg";
